@@ -1,0 +1,13 @@
+ollama:
+  host: "http://localhost:11434"
+  
+  models:
+    master_agent: "llama3:8b"
+    domain_agents: "llama3:8b"
+    
+  parameters:
+    temperature: 0.3
+    num_ctx: 4096
+    num_predict: 512
+    top_p: 0.9
+    top_k: 40

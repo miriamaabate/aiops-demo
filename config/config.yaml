@@ -1,0 +1,63 @@
+ollama:
+  host: "http://localhost:11434"
+  model: "llama3:8b"
+  timeout: 120
+
+influxdb:
+  url: "http://localhost:8086"
+  token: "demo-token"
+  org: "network-demo"
+  bucket: "network_metrics"
+
+neo4j:
+  uri: "bolt://localhost:7687"
+  user: "neo4j"
+  password: "demo-password"
+
+redis:
+  host: "localhost"
+  port: 6379
+  db: 0
+
+kafka:
+  bootstrap_servers: "localhost:9092"
+  topics:
+    alarms: "network.alarms"
+    events: "network.events"
+    actions: "network.actions"
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins: 
+    - "http://localhost:3000"
+    - "http://localhost:3001"
+
+dashboard:
+  port: 3000
+
+network:
+  simulation:
+    nodes: 60
+    regions: ["north", "south", "central"]
+    update_interval: 10
+    fault_probability: 0.05
+
+monitoring:
+  prometheus_port: 9090
+  grafana_port: 3001
+  metrics_interval: 15
+
+agents:
+  master:
+    name: "MasterAgent"
+    model: "llama3:8b"
+  fixed_network:
+    name: "FixedNetworkAgent"
+    model: "llama3:8b"
+  mobile_network:
+    name: "MobileNetworkAgent"
+    model: "llama3:8b"
+  security:
+    name: "SecurityAgent"
+    model: "llama3:8b"

@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Network metric collector - collects and stores node metrics"""
+
+import sys
+from pathlib import Path
+sys.path.append(str(Path(__file__).parent.parent))
+
+import time
+import random
+import json
+import logging
+from datetime import datetime
+from common.db_clients import get_influx, get_neo4j, get_kafka, get_redis
+from common.config import config
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
+class MetricCollector:
+    """Collects metrics from network nodes and stores in databases"""
+    
+    def __init__(self):
+        self.influx = get_influx()
+        self.neo4j = get_neo4j()
+        self.kafka = get_kafka()
+        self.redis = get_redis()
+        self.nodes = []
+        self.links = []
+        self.iteration = 0
+        
+        self.load_topology()
+        self.initialize_topology_db()
+    
+    def load_topology(self):
+        """Load network topology from JSON file"""
+        topo_path = Path(__file__).parent.parent / "topology" / "topology.json"
+        
+        if not topo_path.exists():
+            logger.error(f"Topology file not found: {topo_path}")
+            logger.info("Run: python topology/generator.py")
+            sys.exit(1)
+        
+        with open(topo_path) as f:
+            data = json.load(f)
+            self.nodes = data["nodes"]
+            self.links = data["links"]
+        
+        logger.info(f"Loaded topology: {len(self.nodes)} nodes, {len(self.links)} links")
+    
+    def initialize_topology_db(self):
+        """Initialize topology in Neo4j"""
+        logger.info("Initializing topology in Neo4j...")
+        
+        # Create nodes
+        for node in self.nodes:
+            self.neo4j.create_node(node)
+        
+        # Create links
+        for link in self.links:
+            self.neo4j.create_link(
+                link["source"],
+                link["target"],
+                {"bandwidth": link["bandwidth"], "latency": link["latency"], "status": link.get("status", "active")}
+            )
+        
+        logger.info("✓ Topology initialized in Neo4j")
+    
+    def collect_metrics(self):
+        """Collect metrics from all nodes"""
+        self.iteration += 1
+        timestamp = datetime.now()
+        
+        for node in self.nodes:
+            # Simulate metric variations with occasional spikes
+            cpu_variation = random.uniform(-5, 5)
+            memory_variation = random.uniform(-3, 3)
+            bandwidth_variation = random.uniform(-50, 50)
+            
+            # Inject occasional anomalies (5% chance)
+            if random.random() < config.get("network.simulation.fault_probability", 0.05):
+                cpu_variation += random.uniform(30, 50)
+                memory_variation += random.uniform(20, 35)
+            
+            # Update node metrics
+            node["cpu"] = max(0, min(100, node["cpu"] + cpu_variation))
+            node["memory"] = max(0, min(100, node["memory"] + memory_variation))
+            node["bandwidth"] = max(0, node["bandwidth"] + bandwidth_variation)
+            node["latency"] = max(1, node["latency"] + random.uniform(-1, 1))
+            
+            # Round values
+            node["cpu"] = round(node["cpu"], 2)
+            node["memory"] = round(node["memory"], 2)
+            node["bandwidth"] = round(node["bandwidth"], 2)
+            node["latency"] = round(node["latency"], 2)
+            
+            # Write to InfluxDB
+            self.influx.write_metric(
+                "node_metrics",
+                {
+                    "node_id": node["id"],
+                    "node_name": node["name"],
+                    "type": node["type"],
+                    "region": node["region"]
+                },
+                {
+                    "cpu": node["cpu"],
+                    "memory": node["memory"],
+                    "bandwidth": node["bandwidth"],
+                    "latency": node["latency"]
+                }
+            )
+            
+            # Cache latest metrics in Redis
+            self.redis.set(
+                f"metrics:{node['id']}",
+                {
+                    "cpu": node["cpu"],
+                    "memory": node["memory"],
+                    "bandwidth": node["bandwidth"],
+                    "latency": node["latency"],
+                    "timestamp": timestamp.isoformat()
+                },
+                ex=300  # 5 minute expiration
+            )
+            
+            # Detect and publish alarms
+            self._check_and_publish_alarms(node, timestamp)
+        
+        if self.iteration % 6 == 0:  # Log every minute (if 10s interval)
+            logger.info(f"Collected metrics for {len(self.nodes)} nodes (iteration {self.iteration})")
+    
+    def _check_and_publish_alarms(self, node: dict, timestamp: datetime):
+        """Check for alarm conditions and publish to Kafka"""
+        alarms = []
+        
+        # CPU threshold
+        if node["cpu"] > 85:
+            severity = "critical" if node["cpu"] > 95 else "warning"
+            alarms.append({
+                "type": "high_cpu",
+                "severity": severity,
+                "threshold": 85,
+                "value": node["cpu"]
+            })
+        
+        # Memory threshold
+        if node["memory"] > 80:
+            severity = "critical" if node["memory"] > 90 else "warning"
+            alarms.append({
+                "type": "high_memory",
+                "severity": severity,
+                "threshold": 80,
+                "value": node["memory"]
+            })
+        
+        # Bandwidth threshold (low bandwidth)
+        if node["bandwidth"] < 150:
+            alarms.append({
+                "type": "low_bandwidth",
+                "severity": "warning",
+                "threshold": 150,
+                "value": node["bandwidth"]
+            })
+        
+        # Publish alarms to Kafka
+        for alarm in alarms:
+            alarm_event = {
+                "node_id": node["id"],
+                "node_name": node["name"],
+                "node_type": node["type"],
+                "region": node["region"],
+                "timestamp": timestamp.isoformat(),
+                **alarm
+            }
+            
+            self.kafka.send_event(
+                config.get("kafka.topics.alarms"),
+                alarm_event
+            )
+    
+    def run(self, interval=None):
+        """Run collector continuously"""
+        if interval is None:
+            interval = config.get("network.simulation.update_interval", 10)
+        
+        logger.info("=" * 60)
+        logger.info("Metric Collector Started")
+        logger.info(f"  Nodes: {len(self.nodes)}")
+        logger.info(f"  Interval: {interval}s")
+        logger.info(f"  Fault probability: {config.get('network.simulation.fault_probability', 0.05)}")
+        logger.info("=" * 60)
+        
+        try:
+            while True:
+                self.collect_metrics()
+                time.sleep(interval)
+        except KeyboardInterrupt:
+            logger.info("\nCollector stopped by user")
+        except Exception as e:
+            logger.error(f"Collector error: {e}", exc_info=True)
+
+def main():
+    """Main entry point"""
+    collector = MetricCollector()
+    collector.run()
+
+if __name__ == "__main__":
+    main()

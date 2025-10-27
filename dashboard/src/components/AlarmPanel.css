@@ -1,0 +1,134 @@
+.alarm-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  max-height: 600px;
+}
+
+.alarm-panel .panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.alarm-count {
+  background: #2a5298;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.no-alarms {
+  text-align: center;
+  padding: 40px 20px;
+  color: #718096;
+}
+
+.no-alarms p {
+  margin: 8px 0;
+}
+
+.no-alarms .hint {
+  font-size: 12px;
+  font-style: italic;
+}
+
+.alarm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  max-height: 500px;
+}
+
+.alarm-item {
+  background: #0a0e27;
+  border: 1px solid #2d3748;
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.alarm-item:hover {
+  border-color: #2a5298;
+  background: #0f1429;
+}
+
+.alarm-item.expanded {
+  border-color: #2a5298;
+}
+
+.alarm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.alarm-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.alarm-node {
+  font-weight: 600;
+  color: #e0e0e0;
+  font-size: 14px;
+}
+
+.alarm-time {
+  font-size: 11px;
+  color: #718096;
+}
+
+.alarm-details {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #2d3748;
+}
+
+.alarm-section {
+  margin-bottom: 12px;
+}
+
+.section-label {
+  font-size: 11px;
+  color: #a0aec0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.section-value {
+  font-size: 13px;
+  color: #e0e0e0;
+}
+
+.metrics-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.metrics-summary span {
+  color: #e0e0e0;
+}
+
+.analysis-text {
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.alarm-actions {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #2d3748;
+}
+
+.alarm-actions .btn {
+  width: 100%;
+}
