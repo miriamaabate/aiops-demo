@@ -128,7 +128,41 @@ function App() {
         action,
         reason
       });
-      alert(`✓ Action "${action}" executed on node ${nodeId}`);
+      
+      // Simulate node restart
+      if (action === 'restart') {
+        // Hide node for 30 seconds
+        setTopology(prev => ({
+          ...prev,
+          nodes: prev.nodes.map(n => 
+            n.id === nodeId ? { ...n, restarting: true } : n
+          )
+        }));
+        
+        // After 30 seconds, show node in green (healthy) status
+        setTimeout(() => {
+          setTopology(prev => ({
+            ...prev,
+            nodes: prev.nodes.map(n => 
+              n.id === nodeId ? { ...n, restarting: false, status: 'normal' } : n
+            )
+          }));
+          
+          // Update metrics to show healthy values
+          setMetrics(prev => prev.map(m => 
+            m.node_id === nodeId ? { 
+              ...m, 
+              cpu: 20 + Math.random() * 30,
+              memory: 30 + Math.random() * 20,
+              bandwidth: 400 + Math.random() * 200
+            } : m
+          ));
+        }, 30000);
+        
+        alert(`✓ Node ${nodeId} restarting... (will recover in 30s)`);
+      } else {
+        alert(`✓ Action "${action}" executed on node ${nodeId}`);
+      }
     } catch (error) {
       console.error('Error executing action:', error);
       alert(`✗ Failed to execute action: ${error.message}`);

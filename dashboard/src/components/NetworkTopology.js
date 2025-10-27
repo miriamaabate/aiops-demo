@@ -25,9 +25,17 @@ const NetworkTopology = ({ topology, metrics, onNodeClick, selectedNode }) => {
 
     svg.call(zoom);
 
+    // Filter out restarting nodes
+    const activeNodes = topology.nodes.filter(n => !n.restarting);
+    const activeNodeIds = new Set(activeNodes.map(n => n.id));
+    const activeLinks = topology.links.filter(l => 
+      activeNodeIds.has(l.source.id || l.source) && 
+      activeNodeIds.has(l.target.id || l.target)
+    );
+
     // Create simulation
-    const simulation = d3.forceSimulation(topology.nodes)
-      .force('link', d3.forceLink(topology.links).id(d => d.id).distance(100))
+    const simulation = d3.forceSimulation(activeNodes)
+      .force('link', d3.forceLink(activeLinks).id(d => d.id).distance(100))
       .force('charge', d3.forceManyBody().strength(-300))
       .force('center', d3.forceCenter(width / 2, height / 2))
       .force('collision', d3.forceCollide().radius(30));
@@ -35,7 +43,7 @@ const NetworkTopology = ({ topology, metrics, onNodeClick, selectedNode }) => {
     // Draw links
     const link = g.append('g')
       .selectAll('line')
-      .data(topology.links)
+      .data(activeLinks)
       .enter().append('line')
       .attr('class', 'link')
       .attr('stroke', '#4a5568')
@@ -44,7 +52,7 @@ const NetworkTopology = ({ topology, metrics, onNodeClick, selectedNode }) => {
     // Draw nodes
     const node = g.append('g')
       .selectAll('g')
-      .data(topology.nodes)
+      .data(activeNodes)
       .enter().append('g')
       .attr('class', 'node')
       .call(d3.drag()
@@ -112,6 +120,9 @@ const NetworkTopology = ({ topology, metrics, onNodeClick, selectedNode }) => {
   }, [topology, metrics, selectedNode, onNodeClick]);
 
   const getNodeColor = (node, metrics) => {
+    // Force green for nodes with status 'normal' (after restart)
+    if (node.status === 'normal') return '#4caf50'; // Green
+    
     const nodeMetrics = metrics.find(m => m.node_id === node.id);
     if (!nodeMetrics) return '#718096';
 
