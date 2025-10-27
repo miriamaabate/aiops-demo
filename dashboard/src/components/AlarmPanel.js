@@ -92,7 +92,7 @@ const AlarmPanel = ({ alarms, onAnalyze, onExecuteAction }) => {
                           <div key={i} className="alarm-section">
                             <div className="section-label">{alarm.type}:</div>
                             <div className="section-value">
-                              {alarm.severity} - {alarm.value.toFixed(1)} (threshold: {alarm.threshold})
+                              {alarm.severity} - {alarm.value ? alarm.value.toFixed(1) : 'N/A'} (threshold: {alarm.threshold})
                             </div>
                           </div>
                         ))}
