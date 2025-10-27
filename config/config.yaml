@@ -40,7 +40,7 @@ network:
   simulation:
     nodes: 60
     regions: ["north", "south", "central"]
-    update_interval: 10
+    update_interval: 60
     fault_probability: 0.05
 
 monitoring:

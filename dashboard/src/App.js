@@ -46,9 +46,9 @@ function App() {
     setWs(websocket);
     
     // Polling for metrics and alarms
-    const metricsInterval = setInterval(fetchMetrics, 10000);
-    const statsInterval = setInterval(fetchStats, 15000);
-    const alarmsInterval = setInterval(fetchAlarms, 10000);
+    const metricsInterval = setInterval(fetchMetrics, 60000);
+    const statsInterval = setInterval(fetchStats, 60000);
+    const alarmsInterval = setInterval(fetchAlarms, 60000);
     
     return () => {
       if (websocket) websocket.close();
