@@ -21,22 +21,51 @@ const AlarmPanel = ({ alarms, onAnalyze, onExecuteAction }) => {
     }
   };
 
+  // Group alarms by node_id
+  const groupedAlarms = alarms.reduce((acc, alarm) => {
+    const nodeId = alarm.node_id;
+    if (!acc[nodeId]) {
+      acc[nodeId] = {
+        node_id: nodeId,
+        node_name: alarm.node_name,
+        node_type: alarm.node_type,
+        region: alarm.region,
+        timestamp: alarm.timestamp,
+        alarms: [],
+        severity: 'warning'
+      };
+    }
+    acc[nodeId].alarms.push({
+      type: alarm.type,
+      severity: alarm.severity,
+      threshold: alarm.threshold,
+      value: alarm.value
+    });
+    // Set highest severity
+    if (alarm.severity === 'critical') {
+      acc[nodeId].severity = 'critical';
+    }
+    return acc;
+  }, {});
+
+  const groupedAlarmsList = Object.values(groupedAlarms);
+
   return (
     <div className="panel alarm-panel">
       <div className="panel-header">
         Network Alarms
-        <span className="alarm-count">{alarms.length}</span>
+        <span className="alarm-count">{groupedAlarmsList.length}</span>
       </div>
       
       <div className="panel-content">
-        {alarms.length === 0 ? (
+        {groupedAlarmsList.length === 0 ? (
           <div className="no-alarms">
             <p>No active alarms</p>
             <p className="hint">Alarms will appear when nodes exceed thresholds</p>
           </div>
         ) : (
           <div className="alarm-list">
-            {alarms.map((alarm, index) => (
+            {groupedAlarmsList.map((groupedAlarm, index) => (
               <div 
                 key={index} 
                 className={`alarm-item ${expandedAlarm === index ? 'expanded' : ''}`}
@@ -44,20 +73,47 @@ const AlarmPanel = ({ alarms, onAnalyze, onExecuteAction }) => {
               >
                 <div className="alarm-header">
                   <div className="alarm-title">
-                    <span className={`badge badge-${alarm.severity || 'info'}`}>
-                      {alarm.type || alarm.domain || 'alarm'}
+                    <span className={`badge badge-${groupedAlarm.severity || 'info'}`}>
+                      {groupedAlarm.alarms.map(a => a.type).join(', ')}
                     </span>
-                    <span className="alarm-node">{alarm.node_name || alarm.node_id}</span>
+                    <span className="alarm-node">{groupedAlarm.node_name || groupedAlarm.node_id}</span>
                   </div>
                   <span className="alarm-time">
-                    {alarm.timestamp ? new Date(alarm.timestamp).toLocaleTimeString() : new Date().toLocaleTimeString()}
+                    {groupedAlarm.timestamp ? new Date(groupedAlarm.timestamp).toLocaleTimeString() : new Date().toLocaleTimeString()}
                   </span>
                 </div>
 
                 {expandedAlarm === index && (
                   <div className="alarm-details">
                     {/* Raw alarm details */}
-                    {alarm.type && !alarm.agent && (
+                    {groupedAlarm.alarms && !groupedAlarm.agent && (
+                      <>
+                        {groupedAlarm.alarms.map((alarm, i) => (
+                          <div key={i} className="alarm-section">
+                            <div className="section-label">{alarm.type}:</div>
+                            <div className="section-value">
+                              {alarm.severity} - {alarm.value.toFixed(1)} (threshold: {alarm.threshold})
+                            </div>
+                          </div>
+                        ))}
+                        <div className="alarm-section">
+                          <div className="section-label">Node:</div>
+                          <div className="section-value">{groupedAlarm.node_type} - {groupedAlarm.region}</div>
+                        </div>
+                        <button 
+                          className="analyze-button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleAnalyze(groupedAlarm);
+                          }}
+                        >
+                          🤖 Analyze with AI
+                        </button>
+                      </>
+                    )}
+
+                    {/* AI-analyzed alarm details */}
+                    {groupedAlarm.agent && (
                       <>
                         <div className="alarm-section">
                           <div className="section-label">Type:</div>
