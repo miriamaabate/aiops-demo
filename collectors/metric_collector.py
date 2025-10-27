@@ -70,22 +70,56 @@ class MetricCollector:
         self.iteration += 1
         timestamp = datetime.now()
         
+        # Get restarted nodes from Redis
+        restart_keys = self.redis.keys("restart:*")
+        restarted_node_ids = set()
+        for key in restart_keys:
+            restart_data = self.redis.get(key)
+            if restart_data:
+                restarted_node_ids.add(restart_data.get("node_id"))
+        
+        # Select nodes for faults: max 5% critical, max 5% warning
+        total_nodes = len(self.nodes)
+        max_critical = max(1, int(total_nodes * 0.05))
+        max_warning = max(1, int(total_nodes * 0.05))
+        
+        # Exclude recently restarted nodes from fault injection
+        eligible_node_ids = [n["id"] for n in self.nodes if n["id"] not in restarted_node_ids]
+        
+        critical_node_ids = set(random.sample(eligible_node_ids, min(max_critical, len(eligible_node_ids))))
+        remaining_ids = [nid for nid in eligible_node_ids if nid not in critical_node_ids]
+        warning_node_ids = set(random.sample(remaining_ids, min(max_warning, len(remaining_ids))))
+        
         for node in self.nodes:
-            # Simulate metric variations with occasional spikes
-            cpu_variation = random.uniform(-5, 5)
-            memory_variation = random.uniform(-3, 3)
-            bandwidth_variation = random.uniform(-50, 50)
-            
-            # Inject occasional anomalies (5% chance)
-            if random.random() < config.get("network.simulation.fault_probability", 0.05):
-                cpu_variation += random.uniform(30, 50)
-                memory_variation += random.uniform(20, 35)
-            
-            # Update node metrics
-            node["cpu"] = max(0, min(100, node["cpu"] + cpu_variation))
-            node["memory"] = max(0, min(100, node["memory"] + memory_variation))
-            node["bandwidth"] = max(0, node["bandwidth"] + bandwidth_variation)
-            node["latency"] = max(1, node["latency"] + random.uniform(-1, 1))
+            # Check if node was recently restarted (keep green for 5 minutes)
+            if node["id"] in restarted_node_ids:
+                # Keep metrics healthy
+                node["cpu"] = 20 + random.uniform(0, 20)
+                node["memory"] = 30 + random.uniform(0, 20)
+                node["bandwidth"] = 400 + random.uniform(0, 200)
+                node["latency"] = 5 + random.uniform(-2, 2)
+            elif node["id"] in critical_node_ids:
+                # Critical: high CPU/memory
+                node["cpu"] = 90 + random.uniform(0, 10)
+                node["memory"] = 85 + random.uniform(0, 15)
+                node["bandwidth"] = 300 + random.uniform(-100, 200)
+                node["latency"] = 10 + random.uniform(-3, 5)
+            elif node["id"] in warning_node_ids:
+                # Warning: moderate CPU/memory
+                node["cpu"] = 75 + random.uniform(0, 15)
+                node["memory"] = 70 + random.uniform(0, 15)
+                node["bandwidth"] = 200 + random.uniform(-50, 200)
+                node["latency"] = 8 + random.uniform(-2, 4)
+            else:
+                # Healthy: normal variations
+                cpu_variation = random.uniform(-3, 3)
+                memory_variation = random.uniform(-2, 2)
+                bandwidth_variation = random.uniform(-30, 30)
+                
+                node["cpu"] = max(10, min(70, node.get("cpu", 40) + cpu_variation))
+                node["memory"] = max(20, min(65, node.get("memory", 45) + memory_variation))
+                node["bandwidth"] = max(300, node.get("bandwidth", 500) + bandwidth_variation)
+                node["latency"] = max(1, node.get("latency", 5) + random.uniform(-0.5, 0.5))
             
             # Round values
             node["cpu"] = round(node["cpu"], 2)

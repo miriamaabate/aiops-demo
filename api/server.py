@@ -209,6 +209,14 @@ async def execute_action(action: ActionRequest):
     try:
         result = execute_network_action(action.node_id, action.action, action.reason)
         
+        # Track restart actions in Redis (for 5 minute green period)
+        if action.action == "restart" and redis:
+            redis.set(
+                f"restart:{action.node_id}",
+                {"timestamp": datetime.now().isoformat(), "node_id": action.node_id},
+                ex=300  # 5 minutes
+            )
+        
         # Broadcast to WebSocket clients
         await manager.broadcast({
             "type": "action_executed",
