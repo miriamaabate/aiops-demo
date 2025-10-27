@@ -70,6 +70,11 @@ class MetricCollector:
         self.iteration += 1
         timestamp = datetime.now()
         
+        # Clear old alarms from Redis to keep synchronized with current state
+        old_alarm_keys = self.redis.keys("alarm:*")
+        for key in old_alarm_keys:
+            self.redis.delete(key)
+        
         # Get restarted nodes from Redis
         restart_keys = self.redis.keys("restart:*")
         restarted_node_ids = set()
@@ -213,9 +218,9 @@ class MetricCollector:
                 alarm_event
             )
             
-            # Cache in Redis for dashboard
-            alarm_key = f"alarm:{node['id']}:{alarm['type']}:{int(timestamp.timestamp())}"
-            self.redis.set(alarm_key, alarm_event, ex=3600)  # 1 hour expiration
+            # Cache in Redis for dashboard (30s expiration - 3x collection interval)
+            alarm_key = f"alarm:{node['id']}:{alarm['type']}"
+            self.redis.set(alarm_key, alarm_event, ex=30)
     
     def run(self, interval=None):
         """Run collector continuously"""
