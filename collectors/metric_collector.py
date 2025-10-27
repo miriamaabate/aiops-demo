@@ -172,23 +172,23 @@ class MetricCollector:
         """Check for alarm conditions and publish to Kafka"""
         alarms = []
         
-        # CPU threshold
-        if node["cpu"] > 85:
+        # CPU threshold (aligned with color thresholds)
+        if node["cpu"] > 80:
             severity = "critical" if node["cpu"] > 95 else "warning"
             alarms.append({
                 "type": "high_cpu",
                 "severity": severity,
-                "threshold": 85,
+                "threshold": 80,
                 "value": node["cpu"]
             })
         
-        # Memory threshold
-        if node["memory"] > 80:
+        # Memory threshold (aligned with color thresholds)
+        if node["memory"] > 75:
             severity = "critical" if node["memory"] > 90 else "warning"
             alarms.append({
                 "type": "high_memory",
                 "severity": severity,
-                "threshold": 80,
+                "threshold": 75,
                 "value": node["memory"]
             })
         
