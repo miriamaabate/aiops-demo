@@ -115,32 +115,55 @@ const AlarmPanel = ({ alarms, onAnalyze, onExecuteAction }) => {
                     {/* AI-analyzed alarm details */}
                     {groupedAlarm.agent && (
                       <>
-                        <div className="alarm-section">
-                          <div className="section-label">Type:</div>
-                          <div className="section-value">{alarm.type}</div>
+                    <div className="alarm-section">
+                      <div className="section-label">Agent:</div>
+                      <div className="section-value">{groupedAlarm.agent || 'N/A'}</div>
+                    </div>
+
+                    {groupedAlarm.metrics && (
+                      <div className="alarm-section">
+                        <div className="section-label">Metrics:</div>
+                        <div className="metrics-summary">
+                          <span>CPU: {groupedAlarm.metrics.cpu?.toFixed(1)}%</span>
+                          <span>Memory: {groupedAlarm.metrics.memory?.toFixed(1)}%</span>
+                          <span>Status: {groupedAlarm.metrics.status}</span>
                         </div>
-                        <div className="alarm-section">
-                          <div className="section-label">Severity:</div>
-                          <div className="section-value">{alarm.severity}</div>
+                      </div>
+                    )}
+
+                    {groupedAlarm.correlation && (
+                      <div className="alarm-section">
+                        <div className="section-label">Correlation:</div>
+                        <div className="section-value">
+                          {groupedAlarm.correlation.correlation} 
+                          ({groupedAlarm.correlation.affected_count} nodes affected)
                         </div>
-                        <div className="alarm-section">
-                          <div className="section-label">Value:</div>
-                          <div className="section-value">{alarm.value} (threshold: {alarm.threshold})</div>
+                      </div>
+                    )}
+
+                    {groupedAlarm.analysis && (
+                      <div className="alarm-section">
+                        <div className="section-label">Analysis:</div>
+                        <div className="section-value analysis-text">
+                          {groupedAlarm.analysis}
                         </div>
-                        <div className="alarm-section">
-                          <div className="section-label">Node:</div>
-                          <div className="section-value">{alarm.node_type} - {alarm.region}</div>
-                        </div>
+                      </div>
+                    )}
+
+                    {groupedAlarm.recommended_action && groupedAlarm.recommended_action !== 'none' && (
+                      <div className="alarm-actions">
                         <button 
-                          className="analyze-button"
+                          className="btn btn-success btn-small"
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleAnalyze(alarm);
+                            handleExecuteAction(groupedAlarm);
                           }}
                         >
-                          🤖 Analyze with AI
+                          Execute: {groupedAlarm.recommended_action}
                         </button>
-                      </>
+                      </div>
+                    )}
+                    </>
                     )}
 
                     {/* AI-analyzed alarm details */}
