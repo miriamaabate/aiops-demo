@@ -15,18 +15,24 @@ const AlarmPanel = ({ alarms, onAnalyze, onExecuteAction }) => {
     }
   };
 
+  const handleAnalyze = (alarm) => {
+    if (onAnalyze) {
+      onAnalyze(alarm);
+    }
+  };
+
   return (
     <div className="panel alarm-panel">
       <div className="panel-header">
-        AI Alarm Analysis
+        Network Alarms
         <span className="alarm-count">{alarms.length}</span>
       </div>
       
       <div className="panel-content">
         {alarms.length === 0 ? (
           <div className="no-alarms">
-            <p>No alarms analyzed yet</p>
-            <p className="hint">Alarms will appear here when nodes exceed thresholds</p>
+            <p>No active alarms</p>
+            <p className="hint">Alarms will appear when nodes exceed thresholds</p>
           </div>
         ) : (
           <div className="alarm-list">
@@ -38,18 +44,52 @@ const AlarmPanel = ({ alarms, onAnalyze, onExecuteAction }) => {
               >
                 <div className="alarm-header">
                   <div className="alarm-title">
-                    <span className={`badge badge-${alarm.domain || 'info'}`}>
-                      {alarm.domain || 'unknown'}
+                    <span className={`badge badge-${alarm.severity || 'info'}`}>
+                      {alarm.type || alarm.domain || 'alarm'}
                     </span>
-                    <span className="alarm-node">{alarm.node_id}</span>
+                    <span className="alarm-node">{alarm.node_name || alarm.node_id}</span>
                   </div>
                   <span className="alarm-time">
-                    {new Date().toLocaleTimeString()}
+                    {alarm.timestamp ? new Date(alarm.timestamp).toLocaleTimeString() : new Date().toLocaleTimeString()}
                   </span>
                 </div>
 
                 {expandedAlarm === index && (
                   <div className="alarm-details">
+                    {/* Raw alarm details */}
+                    {alarm.type && !alarm.agent && (
+                      <>
+                        <div className="alarm-section">
+                          <div className="section-label">Type:</div>
+                          <div className="section-value">{alarm.type}</div>
+                        </div>
+                        <div className="alarm-section">
+                          <div className="section-label">Severity:</div>
+                          <div className="section-value">{alarm.severity}</div>
+                        </div>
+                        <div className="alarm-section">
+                          <div className="section-label">Value:</div>
+                          <div className="section-value">{alarm.value} (threshold: {alarm.threshold})</div>
+                        </div>
+                        <div className="alarm-section">
+                          <div className="section-label">Node:</div>
+                          <div className="section-value">{alarm.node_type} - {alarm.region}</div>
+                        </div>
+                        <button 
+                          className="analyze-button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleAnalyze(alarm);
+                          }}
+                        >
+                          🤖 Analyze with AI
+                        </button>
+                      </>
+                    )}
+
+                    {/* AI-analyzed alarm details */}
+                    {alarm.agent && (
+                      <>
                     <div className="alarm-section">
                       <div className="section-label">Agent:</div>
                       <div className="section-value">{alarm.agent || 'N/A'}</div>
@@ -97,6 +137,8 @@ const AlarmPanel = ({ alarms, onAnalyze, onExecuteAction }) => {
                           Execute: {alarm.recommended_action}
                         </button>
                       </div>
+                    )}
+                    </>
                     )}
                   </div>
                 )}

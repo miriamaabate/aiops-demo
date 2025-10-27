@@ -21,6 +21,7 @@ function App() {
     fetchTopology();
     fetchMetrics();
     fetchStats();
+    fetchAlarms();
     
     // Setup WebSocket
     const websocket = new WebSocket('ws://localhost:8000/ws');
@@ -44,14 +45,16 @@ function App() {
     
     setWs(websocket);
     
-    // Polling for metrics
+    // Polling for metrics and alarms
     const metricsInterval = setInterval(fetchMetrics, 10000);
     const statsInterval = setInterval(fetchStats, 15000);
+    const alarmsInterval = setInterval(fetchAlarms, 10000);
     
     return () => {
       if (websocket) websocket.close();
       clearInterval(metricsInterval);
       clearInterval(statsInterval);
+      clearInterval(alarmsInterval);
     };
   }, []);
 
@@ -94,6 +97,17 @@ function App() {
     }
   };
 
+  const fetchAlarms = async () => {
+    try {
+      const response = await axios.get(`${API_BASE}/alarms`);
+      if (response.data.alarms) {
+        setAlarms(response.data.alarms);
+      }
+    } catch (error) {
+      console.error('Error fetching alarms:', error);
+    }
+  };
+
   const handleNodeClick = (node) => {
     setSelectedNode(node);
   };
@@ -114,8 +128,10 @@ function App() {
         action,
         reason
       });
+      alert(`✓ Action "${action}" executed on node ${nodeId}`);
     } catch (error) {
       console.error('Error executing action:', error);
+      alert(`✗ Failed to execute action: ${error.message}`);
     }
   };
 

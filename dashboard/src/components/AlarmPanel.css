@@ -124,6 +124,31 @@
 }
 
 .alarm-actions {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #2d3748;
+}
+
+.analyze-button {
+  width: 100%;
+  padding: 10px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-top: 12px;
+}
+
+.analyze-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.alarm-actions {
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid #2d3748;

@@ -73,6 +73,9 @@ class NetworkTopology:
         access_nodes = [n for n in self.nodes if n["type"] == "access"]
         mobile_nodes = [n for n in self.nodes if n["type"] == "mobile"]
         
+        if not core_nodes or not backbone_nodes:
+            return
+        
         # Core layer: Full mesh
         for i, n1 in enumerate(core_nodes):
             for n2 in core_nodes[i+1:]:
@@ -98,29 +101,32 @@ class NetworkTopology:
                 })
         
         # Backbone to Access: Each access connects to 1 backbone
-        for acc in access_nodes:
-            bb = random.choice(backbone_nodes)
-            self.links.append({
-                "source": bb["id"],
-                "target": acc["id"],
-                "bandwidth": 100,
-                "latency": 10,
-                "status": "active"
-            })
+        if access_nodes:
+            for acc in access_nodes:
+                bb = random.choice(backbone_nodes)
+                self.links.append({
+                    "source": bb["id"],
+                    "target": acc["id"],
+                    "bandwidth": 100,
+                    "latency": 10,
+                    "status": "active"
+                })
         
         # Mobile to Backbone: Mobile nodes connect to backbone
-        for mob in mobile_nodes:
-            bb = random.choice(backbone_nodes)
-            self.links.append({
-                "source": bb["id"],
-                "target": mob["id"],
-                "bandwidth": 500,
-                "latency": 8,
-                "status": "active"
-            })
+        if mobile_nodes:
+            for mob in mobile_nodes:
+                bb = random.choice(backbone_nodes)
+                self.links.append({
+                    "source": bb["id"],
+                    "target": mob["id"],
+                    "bandwidth": 500,
+                    "latency": 8,
+                    "status": "active"
+                })
         
         # Add some redundant links for resilience
-        self._add_redundant_links(backbone_nodes, access_nodes)
+        if access_nodes:
+            self._add_redundant_links(backbone_nodes, access_nodes)
     
     def _add_redundant_links(self, backbone_nodes: List[Dict], access_nodes: List[Dict]):
         """Add redundant links for network resilience"""

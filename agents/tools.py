@@ -93,7 +93,7 @@ def get_topology_info(node_id: str = None) -> dict:
             topology = neo4j.get_topology()
             return {
                 "total_nodes": len(topology),
-                "topology": topology[:10]  # Return first 10 for brevity
+                "topology": topology  # Return all nodes
             }
             
     except Exception as e:

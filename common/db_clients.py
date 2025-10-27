@@ -120,19 +120,37 @@ class Neo4jManager:
     def get_topology(self) -> List[Dict]:
         """Get complete network topology"""
         with self.driver.session() as session:
-            result = session.run(
+            # Get all nodes first
+            nodes_result = session.run("MATCH (n:NetworkNode) RETURN n")
+            nodes = [dict(record["n"]) for record in nodes_result]
+            
+            # Get all links
+            links_result = session.run(
                 """
-                MATCH (n:NetworkNode)
-                OPTIONAL MATCH (n)-[r:CONNECTED_TO]->(m)
-                RETURN n, collect({target: m.id, bandwidth: r.bandwidth, latency: r.latency}) as links
+                MATCH (n:NetworkNode)-[r:CONNECTED_TO]->(m:NetworkNode)
+                RETURN n.id as source, m.id as target, r.bandwidth as bandwidth, r.latency as latency
                 """
             )
+            
+            # Build links map
+            links_map = {}
+            for record in links_result:
+                source = record["source"]
+                if source not in links_map:
+                    links_map[source] = []
+                links_map[source].append({
+                    "target": record["target"],
+                    "bandwidth": record["bandwidth"],
+                    "latency": record["latency"]
+                })
+            
+            # Combine nodes with their links
             return [
                 {
-                    "node": dict(record["n"]),
-                    "links": [l for l in record["links"] if l["target"]]
+                    "node": node,
+                    "links": links_map.get(node["id"], [])
                 }
-                for record in result
+                for node in nodes
             ]
     
     def get_neighbors(self, node_id: str) -> List[Dict]:

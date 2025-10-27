@@ -10,7 +10,7 @@ import json
 import logging
 from typing import Dict, List, Any
 from common.config import config
-from tools import (
+from agents.tools import (
     get_node_metrics, get_topology_info, correlate_events,
     execute_network_action, analyze_alarm, get_node_history
 )

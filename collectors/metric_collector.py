@@ -162,7 +162,7 @@ class MetricCollector:
                 "value": node["bandwidth"]
             })
         
-        # Publish alarms to Kafka
+        # Publish alarms to Kafka and cache in Redis
         for alarm in alarms:
             alarm_event = {
                 "node_id": node["id"],
@@ -173,10 +173,15 @@ class MetricCollector:
                 **alarm
             }
             
+            # Publish to Kafka
             self.kafka.send_event(
                 config.get("kafka.topics.alarms"),
                 alarm_event
             )
+            
+            # Cache in Redis for dashboard
+            alarm_key = f"alarm:{node['id']}:{alarm['type']}:{int(timestamp.timestamp())}"
+            self.redis.set(alarm_key, alarm_event, ex=3600)  # 1 hour expiration
     
     def run(self, interval=None):
         """Run collector continuously"""
