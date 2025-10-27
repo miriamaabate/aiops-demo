@@ -114,10 +114,29 @@ function App() {
 
   const handleAnalyzeAlarm = async (alarm) => {
     try {
-      const response = await axios.post(`${API_BASE}/alarms/analyze`, alarm);
+      // Convert grouped alarm format to API format
+      const apiAlarm = {
+        node_id: alarm.node_id,
+        type: alarm.alarms ? alarm.alarms[0].type : alarm.type,
+        severity: alarm.severity,
+        cpu: null,
+        memory: null,
+        bandwidth: null
+      };
+      
+      // Get current metrics for the node
+      const nodeMetrics = metrics.find(m => m.node_id === alarm.node_id);
+      if (nodeMetrics) {
+        apiAlarm.cpu = nodeMetrics.cpu;
+        apiAlarm.memory = nodeMetrics.memory;
+        apiAlarm.bandwidth = nodeMetrics.bandwidth;
+      }
+      
+      const response = await axios.post(`${API_BASE}/alarms/analyze`, apiAlarm);
       setAlarms(prev => [response.data, ...prev].slice(0, 50));
     } catch (error) {
       console.error('Error analyzing alarm:', error);
+      alert(`Failed to analyze alarm: ${error.response?.data?.detail || error.message}`);
     }
   };
 
