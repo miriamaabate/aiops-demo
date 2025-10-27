@@ -75,7 +75,20 @@ body {
   grid-template-columns: 300px 1fr 350px;
   gap: 20px;
   padding: 20px;
-  height: calc(100vh - 100px);
+  min-height: calc(100vh - 420px);
+}
+
+.bottom-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding: 0 20px 20px 20px;
+  min-height: 200px;
+}
+
+.bottom-left,
+.bottom-right {
+  min-height: 200px;
 }
 
 .left-panel, .right-panel {

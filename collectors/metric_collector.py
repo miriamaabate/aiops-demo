@@ -218,9 +218,9 @@ class MetricCollector:
                 alarm_event
             )
             
-            # Cache in Redis for dashboard (30s expiration - 3x collection interval)
+            # Cache in Redis for dashboard (180s expiration - 3x collection interval)
             alarm_key = f"alarm:{node['id']}:{alarm['type']}"
-            self.redis.set(alarm_key, alarm_event, ex=30)
+            self.redis.set(alarm_key, json.dumps(alarm_event), ex=180)
     
     def run(self, interval=None):
         """Run collector continuously"""

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './AlarmPanel.css';
 
-const AlarmPanel = ({ alarms, onAnalyze, onExecuteAction }) => {
+const AlarmPanel = ({ alarms, onAnalyze, onExecuteAction, onRefresh }) => {
   const [expandedAlarm, setExpandedAlarm] = useState(null);
 
   const toggleAlarm = (index) => {
@@ -64,7 +64,16 @@ const AlarmPanel = ({ alarms, onAnalyze, onExecuteAction }) => {
     <div className="panel alarm-panel">
       <div className="panel-header">
         Network Alarms
-        <span className="alarm-count">{groupedAlarmsList.length}</span>
+        <div className="header-controls">
+          <span className="alarm-count">{groupedAlarmsList.length}</span>
+          <button 
+            className="refresh-button"
+            onClick={onRefresh}
+            title="Refresh alarms"
+          >
+            🔄
+          </button>
+        </div>
       </div>
       
       <div className="panel-content">

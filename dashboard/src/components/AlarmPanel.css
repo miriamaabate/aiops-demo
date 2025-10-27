@@ -11,6 +11,28 @@
   align-items: center;
 }
 
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.refresh-button {
+  background: rgba(33, 150, 243, 0.2);
+  border: 1px solid rgba(33, 150, 243, 0.3);
+  border-radius: 4px;
+  color: #2196F3;
+  cursor: pointer;
+  padding: 4px 8px;
+  font-size: 12px;
+  transition: all 0.3s ease;
+}
+
+.refresh-button:hover {
+  background: rgba(33, 150, 243, 0.3);
+  transform: rotate(180deg);
+}
+
 .alarm-count {
   background: #2a5298;
   color: white;

@@ -4,6 +4,8 @@ import NetworkTopology from './components/NetworkTopology';
 import MetricsPanel from './components/MetricsPanel';
 import AlarmPanel from './components/AlarmPanel';
 import StatsPanel from './components/StatsPanel';
+import AgentActivityPanel from './components/AgentActivityPanel';
+import AgentChatPanel from './components/AgentChatPanel';
 import axios from 'axios';
 
 const API_BASE = 'http://localhost:8000/api/v1';
@@ -15,6 +17,12 @@ function App() {
   const [stats, setStats] = useState({});
   const [selectedNode, setSelectedNode] = useState(null);
   const [ws, setWs] = useState(null);
+  const [agentActivity, setAgentActivity] = useState(null);
+
+  // Debug: Log alarms state changes
+  useEffect(() => {
+    console.log('Alarms state updated:', alarms.length, alarms);
+  }, [alarms]);
 
   // Fetch initial data
   useEffect(() => {
@@ -34,8 +42,21 @@ function App() {
       const data = JSON.parse(event.data);
       if (data.type === 'alarm_analysis') {
         setAlarms(prev => [data.data, ...prev].slice(0, 50));
+        // Track agent activity
+        setAgentActivity({
+          agent: data.data.agent || 'Unknown',
+          action: 'Analyzed alarm',
+          target: data.data.node_id,
+          timestamp: new Date().toISOString()
+        });
       } else if (data.type === 'action_executed') {
         console.log('Action executed:', data.data);
+        setAgentActivity({
+          agent: 'System',
+          action: 'Executed action',
+          target: data.data.node_id,
+          timestamp: new Date().toISOString()
+        });
       }
     };
     
@@ -100,6 +121,7 @@ function App() {
   const fetchAlarms = async () => {
     try {
       const response = await axios.get(`${API_BASE}/alarms`);
+      console.log('Fetched alarms:', response.data); // Debug log
       if (response.data.alarms) {
         setAlarms(response.data.alarms);
       }
@@ -108,12 +130,25 @@ function App() {
     }
   };
 
+  const handleRefreshAlarms = () => {
+    console.log('Manual alarm refresh triggered'); // Debug log
+    fetchAlarms();
+  };
+
   const handleNodeClick = (node) => {
     setSelectedNode(node);
   };
 
   const handleAnalyzeAlarm = async (alarm) => {
     try {
+      // Immediately show agent activity
+      setAgentActivity({
+        agent: 'Master Agent',
+        action: 'Analyzing alarm',
+        target: alarm.node_id,
+        timestamp: new Date().toISOString()
+      });
+
       // Convert grouped alarm format to API format
       const apiAlarm = {
         node_id: alarm.node_id,
@@ -134,14 +169,38 @@ function App() {
       
       const response = await axios.post(`${API_BASE}/alarms/analyze`, apiAlarm);
       setAlarms(prev => [response.data, ...prev].slice(0, 50));
+      
+      // Update agent activity with result
+      setAgentActivity({
+        agent: response.data.agent || 'RuleBasedAnalysis',
+        action: 'Completed analysis',
+        target: alarm.node_id,
+        timestamp: new Date().toISOString()
+      });
     } catch (error) {
       console.error('Error analyzing alarm:', error);
       alert(`Failed to analyze alarm: ${error.response?.data?.detail || error.message}`);
+      
+      // Show error in agent activity
+      setAgentActivity({
+        agent: 'System',
+        action: 'Analysis failed',
+        target: alarm.node_id,
+        timestamp: new Date().toISOString()
+      });
     }
   };
 
   const handleExecuteAction = async (nodeId, action, reason) => {
     try {
+      // Show immediate agent activity
+      setAgentActivity({
+        agent: 'System Agent',
+        action: `Executing ${action}`,
+        target: nodeId,
+        timestamp: new Date().toISOString()
+      });
+
       await axios.post(`${API_BASE}/actions/execute`, {
         node_id: nodeId,
         action,
@@ -188,6 +247,31 @@ function App() {
     }
   };
 
+  const handleAgentChatMessage = (message) => {
+    // Show specific agent activity based on message type
+    const lowerMessage = message.toLowerCase();
+    let agent = 'Chat Interface';
+    let action = 'Processing query';
+    
+    if (lowerMessage.includes('status') || lowerMessage.includes('health')) {
+      agent = 'Master Agent';
+      action = 'Network status check';
+    } else if (lowerMessage.includes('alarm') || lowerMessage.includes('alert')) {
+      agent = 'Fixed Network';
+      action = 'Alarm analysis';
+    } else if (lowerMessage.includes('performance') || lowerMessage.includes('metric')) {
+      agent = 'Master Agent';
+      action = 'Performance analysis';
+    }
+    
+    setAgentActivity({
+      agent: agent,
+      action: action,
+      target: 'Network',
+      timestamp: new Date().toISOString()
+    });
+  };
+
   return (
     <div className="App">
       <header className="App-header">
@@ -219,6 +303,7 @@ function App() {
             alarms={alarms} 
             onAnalyze={handleAnalyzeAlarm}
             onExecuteAction={handleExecuteAction}
+            onRefresh={handleRefreshAlarms}
           />
         </div>
 
@@ -237,6 +322,15 @@ function App() {
             metrics={metrics}
             onExecuteAction={handleExecuteAction}
           />
+        </div>
+      </div>
+
+      <div className="bottom-container">
+        <div className="bottom-left">
+          <AgentActivityPanel agentActivity={agentActivity} />
+        </div>
+        <div className="bottom-right">
+          <AgentChatPanel onSendMessage={handleAgentChatMessage} />
         </div>
       </div>
     </div>
