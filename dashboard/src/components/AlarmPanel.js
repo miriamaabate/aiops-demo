@@ -24,26 +24,36 @@ const AlarmPanel = ({ alarms, onAnalyze, onExecuteAction }) => {
   // Group alarms by node_id
   const groupedAlarms = alarms.reduce((acc, alarm) => {
     const nodeId = alarm.node_id;
-    if (!acc[nodeId]) {
-      acc[nodeId] = {
-        node_id: nodeId,
-        node_name: alarm.node_name,
-        node_type: alarm.node_type,
-        region: alarm.region,
-        timestamp: alarm.timestamp,
-        alarms: [],
-        severity: 'warning'
-      };
+    
+    // If this is an analyzed alarm (has agent field), use it directly
+    if (alarm.agent) {
+      acc[nodeId] = alarm;
+      return acc;
     }
-    acc[nodeId].alarms.push({
-      type: alarm.type,
-      severity: alarm.severity,
-      threshold: alarm.threshold,
-      value: alarm.value
-    });
-    // Set highest severity
-    if (alarm.severity === 'critical') {
-      acc[nodeId].severity = 'critical';
+    
+    // Otherwise, group raw alarms
+    if (!acc[nodeId] || !acc[nodeId].agent) {
+      if (!acc[nodeId]) {
+        acc[nodeId] = {
+          node_id: nodeId,
+          node_name: alarm.node_name,
+          node_type: alarm.node_type,
+          region: alarm.region,
+          timestamp: alarm.timestamp,
+          alarms: [],
+          severity: 'warning'
+        };
+      }
+      acc[nodeId].alarms.push({
+        type: alarm.type,
+        severity: alarm.severity,
+        threshold: alarm.threshold,
+        value: alarm.value
+      });
+      // Set highest severity
+      if (alarm.severity === 'critical') {
+        acc[nodeId].severity = 'critical';
+      }
     }
     return acc;
   }, {});
@@ -73,8 +83,8 @@ const AlarmPanel = ({ alarms, onAnalyze, onExecuteAction }) => {
               >
                 <div className="alarm-header">
                   <div className="alarm-title">
-                    <span className={`badge badge-${groupedAlarm.severity || 'info'}`}>
-                      {groupedAlarm.alarms.map(a => a.type).join(', ')}
+                    <span className={`badge badge-${groupedAlarm.severity || groupedAlarm.alarm_classification?.severity || 'info'}`}>
+                      {groupedAlarm.agent ? `✓ Analyzed by ${groupedAlarm.agent}` : groupedAlarm.alarms?.map(a => a.type).join(', ')}
                     </span>
                     <span className="alarm-node">{groupedAlarm.node_name || groupedAlarm.node_id}</span>
                   </div>
