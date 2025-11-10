@@ -80,14 +80,26 @@ body {
 
 .bottom-container {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 20px;
   padding: 0 20px 20px 20px;
+  height: 450px;
+  max-height: 450px;
+  overflow: hidden;
+}
+
+.bottom-left {
+  height: 450px;
+  max-height: 450px;
+  overflow: hidden;
+}
+
+.bottom-right {
   min-height: 200px;
 }
 
-.bottom-left,
-.bottom-right {
+.chat-container {
+  padding: 0 20px 20px 20px;
   min-height: 200px;
 }
 

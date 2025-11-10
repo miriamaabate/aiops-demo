@@ -14,11 +14,11 @@ class NetworkTopology:
         self.links = []
         self.node_counter = 1
     
-    def generate(self, num_nodes=60, regions=None):
+    def generate(self, num_nodes=66, regions=None):
         """Generate network topology
         
         Args:
-            num_nodes: Total number of nodes (default: 60)
+            num_nodes: Total number of nodes (default: 66)
             regions: List of region names (default: ["north", "south", "central"])
         """
         if regions is None:
@@ -29,14 +29,15 @@ class NetworkTopology:
             "core": 8,        # Core routers
             "backbone": 18,   # Backbone/PE routers
             "access": 30,     # Access/CE routers
-            "mobile": 4       # Mobile network elements
+            "mobile": 10      # Mobile network elements
         }
         
+        # Don't adjust - use exact numbers
         # Adjust if num_nodes differs
-        total = sum(layers.values())
-        if num_nodes != total:
-            scale = num_nodes / total
-            layers = {k: max(1, int(v * scale)) for k, v in layers.items()}
+        # total = sum(layers.values())
+        # if num_nodes != total:
+        #     scale = num_nodes / total
+        #     layers = {k: max(1, int(v * scale)) for k, v in layers.items()}
         
         # Generate nodes
         self._generate_nodes(layers, regions)
@@ -188,7 +189,7 @@ class NetworkTopology:
 def main():
     """Generate and save network topology"""
     topo = NetworkTopology()
-    topo.generate(num_nodes=60, regions=["north", "south", "central"])
+    topo.generate(num_nodes=66, regions=["north", "south", "central"])
     
     output_path = Path(__file__).parent / "topology.json"
     topo.save(str(output_path))

@@ -74,6 +74,39 @@ class ConnectionManager:
 
 manager = ConnectionManager()
 
+# Background task to listen for Redis pub/sub activities
+async def redis_activity_listener():
+    """Listen to Redis pub/sub for agent activities and broadcast to WebSocket clients"""
+    if not redis:
+        return
+    
+    logger.info("Starting Redis activity listener...")
+    pubsub = redis.client.pubsub()
+    pubsub.subscribe("agent_activity")
+    
+    try:
+        for message in pubsub.listen():
+            if message["type"] == "message":
+                try:
+                    activity_data = json.loads(message["data"])
+                    await manager.broadcast({
+                        "type": "agent_activity",
+                        "data": activity_data,
+                        "timestamp": datetime.now().isoformat()
+                    })
+                except Exception as e:
+                    logger.error(f"Error processing activity message: {e}")
+    except Exception as e:
+        logger.error(f"Redis listener error: {e}")
+
+# Start background task on startup
+@app.on_event("startup")
+async def startup_event():
+    """Start background tasks"""
+    if redis:
+        asyncio.create_task(redis_activity_listener())
+        logger.info("✓ Redis activity listener started")
+
 # Pydantic models
 class AlarmRequest(BaseModel):
     node_id: str
@@ -231,6 +264,18 @@ async def execute_action(action: ActionRequest):
                 {"timestamp": datetime.now().isoformat(), "node_id": action.node_id},
                 ex=300  # 5 minutes
             )
+        
+        # Publish activity for UI
+        if redis:
+            activity = {
+                "agent": "Remediation Agent",
+                "action": f"Executed {action.action} on {action.node_id}",
+                "target": action.node_id,
+                "timestamp": datetime.now().isoformat(),
+                "type": "manual_action",
+                "action_type": action.action
+            }
+            redis.publish("agent_activity", json.dumps(activity))
         
         # Broadcast to WebSocket clients
         await manager.broadcast({

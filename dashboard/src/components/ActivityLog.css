@@ -1,0 +1,269 @@
+.activity-log-panel {
+  background: linear-gradient(135deg, rgba(21, 27, 61, 0.95) 0%, rgba(30, 40, 80, 0.95) 100%);
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  border-top: 3px solid #2a5298;
+  display: flex;
+  flex-direction: column;
+  height: 450px;
+  max-height: 450px;
+  overflow: hidden;
+}
+
+.activity-log-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 2px solid rgba(42, 82, 152, 0.3);
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.header-icon {
+  display: none;
+}
+
+.header-stats {
+  display: flex;
+  gap: 8px;
+}
+
+.stat-badge {
+  font-size: 11px;
+  color: #64b5f6;
+  background: rgba(100, 181, 246, 0.2);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+  border: 1px solid rgba(100, 181, 246, 0.3);
+}
+
+.activity-log-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  min-height: 0;
+}
+
+.no-activity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #888;
+  font-size: 14px;
+  padding: 40px 20px;
+  height: 100%;
+}
+
+.monitoring-pulse {
+  font-size: 48px;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { 
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% { 
+    opacity: 0.6;
+    transform: scale(1.1);
+  }
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.activity-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  border-left: 4px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+  animation: slideIn 0.4s ease;
+  position: relative;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.activity-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateX(4px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Status-based coloring (matches network node colors) */
+.activity-item.status-critical {
+  border-left-color: #f44336;
+  background: rgba(244, 67, 54, 0.08);
+}
+
+.activity-item.status-critical .activity-action {
+  color: #f44336;
+  font-weight: 600;
+}
+
+.activity-item.status-warning {
+  border-left-color: #ff9800;
+  background: rgba(255, 152, 0, 0.08);
+}
+
+.activity-item.status-warning .activity-action {
+  color: #ff9800;
+  font-weight: 600;
+}
+
+.activity-item.status-normal {
+  border-left-color: #4caf50;
+  background: rgba(76, 175, 80, 0.08);
+}
+
+.activity-item.status-normal .activity-action {
+  color: #4caf50;
+  font-weight: 600;
+}
+
+/* Fallback for non-status messages */
+.activity-item.activity-action:not(.status-critical):not(.status-warning):not(.status-normal) {
+  border-left-color: #2196F3;
+  background: rgba(33, 150, 243, 0.05);
+}
+
+.activity-item.activity-error:not(.status-critical):not(.status-warning):not(.status-normal) {
+  border-left-color: #F44336;
+  background: rgba(244, 67, 54, 0.1);
+}
+
+.activity-status-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+  margin-top: 6px;
+  opacity: 0.6;
+}
+
+.activity-item.status-critical .activity-status-indicator {
+  background: #f44336;
+  box-shadow: 0 0 8px rgba(244, 67, 54, 0.6);
+}
+
+.activity-item.status-warning .activity-status-indicator {
+  background: #ff9800;
+  box-shadow: 0 0 8px rgba(255, 152, 0, 0.6);
+}
+
+.activity-item.status-normal .activity-status-indicator {
+  background: #4caf50;
+  box-shadow: 0 0 8px rgba(76, 175, 80, 0.6);
+}
+
+.activity-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.activity-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.activity-agent {
+  color: #64b5f6;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.activity-action {
+  color: #e0e0e0;
+  font-size: 13px;
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+.activity-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #888;
+  gap: 8px;
+}
+
+.activity-target {
+  color: #aaa;
+  font-weight: 500;
+}
+
+.activity-time {
+  color: #666;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.status-badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 3px 8px;
+  background: rgba(100, 181, 246, 0.25);
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #64b5f6;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 1px solid rgba(100, 181, 246, 0.4);
+}
+
+/* Custom scrollbar for activity log */
+.activity-log-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.activity-log-content::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+
+.activity-log-content::-webkit-scrollbar-thumb {
+  background: rgba(100, 181, 246, 0.4);
+  border-radius: 4px;
+}
+
+.activity-log-content::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 181, 246, 0.6);
+}

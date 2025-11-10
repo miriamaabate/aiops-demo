@@ -97,10 +97,15 @@ services:
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=admin
       - GF_SECURITY_ADMIN_USER=admin
+      - GF_PATHS_PROVISIONING=/etc/grafana/provisioning
     volumes:
       - grafana-data:/var/lib/grafana
+      - ./config/grafana/provisioning:/etc/grafana/provisioning
     networks:
       - monitoring-network
+      - data-network
+    depends_on:
+      - influxdb
     restart: unless-stopped
 
 volumes:

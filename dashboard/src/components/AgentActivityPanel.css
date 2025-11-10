@@ -1,120 +1,40 @@
-.agent-activity-panel {
-  min-height: 200px;
-  max-height: 500px;
-}
-
-.agents-status {
+.agent-activity-container {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-bottom: 15px;
+  grid-template-columns: 350px 1fr;
+  gap: 20px;
+  height: 450px;
+  max-height: 450px;
+  overflow: hidden;
 }
 
-.agent-status {
-  display: flex;
-  align-items: center;
-  padding: 8px 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 6px;
-  border-left: 3px solid #666;
-  transition: all 0.3s ease;
-}
-
-.agent-status.active {
-  border-left-color: #4CAF50;
-  background: rgba(76, 175, 80, 0.1);
-}
-
-.agent-status.analyzing {
-  border-left-color: #FF9800;
-  background: rgba(255, 152, 0, 0.1);
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
-}
-
-.agent-icon {
-  font-size: 12px;
-  margin-right: 8px;
-}
-
-.agent-info {
+.agent-hierarchy-section {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  height: 450px;
+  max-height: 450px;
+  overflow: hidden;
 }
 
-.agent-name {
-  font-size: 12px;
-  font-weight: 500;
-  color: #e0e0e0;
-}
-
-.agent-type {
-  font-size: 10px;
-  color: #888;
-  text-transform: uppercase;
-}
-
-.agent-status-text {
-  font-size: 10px;
-  color: #888;
-  text-transform: uppercase;
-}
-
-.activity-log {
-  flex: 1;
+.activity-log-section {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  height: 450px;
+  max-height: 450px;
+  overflow: hidden;
 }
 
-.log-header {
-  font-size: 12px;
-  font-weight: 500;
-  color: #e0e0e0;
-  margin-bottom: 8px;
-  padding-bottom: 5px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.no-activity {
-  text-align: center;
-  color: #666;
-  font-size: 12px;
-  padding: 20px;
-}
-
-.activity-list {
-  flex: 1;
-  overflow-y: auto;
-}
-
-.activity-item {
-  display: grid;
-  grid-template-columns: 60px 80px 1fr 80px;
-  gap: 8px;
-  padding: 6px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  font-size: 11px;
-}
-
-.activity-time {
-  color: #888;
-}
-
-.activity-agent {
-  color: #4FC3F7;
-  font-weight: 500;
-}
-
-.activity-action {
-  color: #e0e0e0;
-}
-
-.activity-target {
-  color: #888;
-  text-align: right;
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+  .agent-activity-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .agent-hierarchy-section {
+    max-width: 100%;
+  }
+  
+  .activity-log-section {
+    min-height: 300px;
+  }
 }

@@ -1,95 +1,158 @@
 import React, { useState, useEffect } from 'react';
+import AgentHierarchy from './AgentHierarchy';
+import ActivityLog from './ActivityLog';
 import './AgentActivityPanel.css';
 
 const AgentActivityPanel = ({ agentActivity }) => {
   const [agents, setAgents] = useState([
-    { id: 'master', name: 'Master Agent', type: 'coordinator', status: 'idle' },
-    { id: 'fixed', name: 'Fixed Network', type: 'specialist', status: 'idle' },
-    { id: 'mobile', name: 'Mobile Network', type: 'specialist', status: 'idle' },
-    { id: 'security', name: 'Security Agent', type: 'specialist', status: 'idle' }
+    { id: 'master', name: 'Master Agent', type: 'coordinator', status: 'monitoring', lastAction: 'Monitoring network', actionCount: 0 },
+    { id: 'fixed', name: 'Fixed Network', type: 'specialist', status: 'monitoring', lastAction: 'Monitoring core/backbone', actionCount: 0 },
+    { id: 'mobile', name: 'Mobile Network', type: 'specialist', status: 'monitoring', lastAction: 'Monitoring mobile nodes', actionCount: 0 },
+    { id: 'security', name: 'Security Agent', type: 'specialist', status: 'monitoring', lastAction: 'Monitoring security', actionCount: 0 }
   ]);
 
   const [activities, setActivities] = useState([]);
 
+  // Simulate continuous monitoring activity
+  useEffect(() => {
+    const agentIds = ['master', 'fixed', 'mobile', 'security'];
+    const monitoringActions = [
+      'Scanning network health',
+      'Checking node metrics',
+      'Analyzing traffic patterns',
+      'Monitoring thresholds',
+      'Validating connections'
+    ];
+    
+    const monitoringInterval = setInterval(() => {
+      const randomAgentId = agentIds[Math.floor(Math.random() * agentIds.length)];
+      
+      setAgents(prev => prev.map(agent => {
+        if (agent.id === randomAgentId) {
+          return {
+            ...agent,
+            status: 'scanning',
+            lastAction: monitoringActions[Math.floor(Math.random() * monitoringActions.length)]
+          };
+        }
+        return agent;
+      }));
+
+      setTimeout(() => {
+        setAgents(prev => prev.map(agent => 
+          agent.id === randomAgentId ? { ...agent, status: 'monitoring' } : agent
+        ));
+      }, 2000);
+    }, 5000);
+
+    return () => clearInterval(monitoringInterval);
+  }, []);
+
   useEffect(() => {
     if (agentActivity) {
-      setActivities(prev => [agentActivity, ...prev].slice(0, 10));
+      // Add to activity log with enhanced info
+      const enhancedActivity = {
+        ...agentActivity,
+        timestamp: agentActivity.timestamp || new Date().toISOString(),
+        type: getActivityType(agentActivity.action)
+      };
+      
+      setActivities(prev => [enhancedActivity, ...prev].slice(0, 15));
       
       // Update agent status based on activity
       const agentName = agentActivity.agent;
+      const action = agentActivity.action;
+      
       if (agentName) {
         setAgents(prev => prev.map(agent => {
+          let updatedAgent = { ...agent };
+          
           if (agentName.includes('Master') && agent.id === 'master') {
-            return { ...agent, status: 'analyzing' };
+            updatedAgent.status = 'analyzing';
+            updatedAgent.lastAction = action;
+            updatedAgent.actionCount += 1;
           } else if (agentName.includes('Fixed') && agent.id === 'fixed') {
-            return { ...agent, status: 'analyzing' };
+            updatedAgent.status = 'analyzing';
+            updatedAgent.lastAction = action;
+            updatedAgent.actionCount += 1;
           } else if (agentName.includes('Mobile') && agent.id === 'mobile') {
-            return { ...agent, status: 'analyzing' };
+            updatedAgent.status = 'analyzing';
+            updatedAgent.lastAction = action;
+            updatedAgent.actionCount += 1;
           } else if (agentName.includes('Security') && agent.id === 'security') {
-            return { ...agent, status: 'analyzing' };
-          } else if (agentName.includes('RuleBasedAnalysis')) {
-            return agent.id === 'master' ? { ...agent, status: 'active' } : agent;
+            updatedAgent.status = 'analyzing';
+            updatedAgent.lastAction = action;
+            updatedAgent.actionCount += 1;
+          } else if (agentName.includes('System') && action.includes('Executing')) {
+            updatedAgent.status = 'executing';
+            updatedAgent.lastAction = action;
+            updatedAgent.actionCount += 1;
+          } else if (agentName.includes('RuleBasedAnalysis') && agent.id === 'master') {
+            updatedAgent.status = 'active';
+            updatedAgent.lastAction = action;
+            updatedAgent.actionCount += 1;
           }
-          return agent;
+          
+          return updatedAgent;
         }));
 
-        // Reset to idle after 3 seconds
+        // Reset to monitoring after 4 seconds
         setTimeout(() => {
-          setAgents(prev => prev.map(agent => ({ ...agent, status: 'idle' })));
-        }, 3000);
+          setAgents(prev => prev.map(agent => ({ 
+            ...agent, 
+            status: 'monitoring',
+            lastAction: agent.lastAction.includes('Monitoring') ? agent.lastAction : 'Monitoring network'
+          })));
+        }, 4000);
       }
     }
   }, [agentActivity]);
 
+  const getActivityType = (action) => {
+    if (action.includes('failed') || action.includes('Failed')) return 'error';
+    if (action.includes('recovered') || action.includes('successfully') || action.includes('NORMAL')) return 'success';
+    if (action.includes('CRITICAL') || action.includes('became')) return 'alert';
+    if (action.includes('Analyzing') || action.includes('analysis')) return 'analysis';
+    if (action.includes('Executing') || action.includes('Initiating') || action.includes('Executed')) return 'action';
+    if (action.includes('restarting') || action.includes('restart')) return 'restart';
+    if (action.includes('Monitoring') || action.includes('Scanning')) return 'monitoring';
+    if (action.includes('improved') || action.includes('degraded')) return 'status-change';
+    if (action.includes('Completed')) return 'success';
+    return 'info';
+  };
+
   const getStatusIcon = (status) => {
     switch (status) {
       case 'active': return '🟢';
-      case 'analyzing': return '🔄';
-      case 'idle': return '⚪';
-      default: return '⚫';
+      case 'analyzing': return '🔍';
+      case 'executing': return '⚡';
+      case 'scanning': return '📡';
+      case 'monitoring': return '👁️';
+      default: return '⚪';
+    }
+  };
+
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'active': return '#4CAF50';
+      case 'analyzing': return '#FF9800';
+      case 'executing': return '#E91E63';
+      case 'scanning': return '#2196F3';
+      case 'monitoring': return '#9E9E9E';
+      default: return '#666';
     }
   };
 
   return (
-    <div className="panel agent-activity-panel">
-      <div className="panel-header">
-        <span>Agent Activity Monitor</span>
-        <span className="activity-count">{activities.length}</span>
+    <div className="agent-activity-container">
+      {/* Compact Agent Hierarchy */}
+      <div className="agent-hierarchy-section">
+        <AgentHierarchy agents={agents} recentActivity={agentActivity} />
       </div>
-      
-      <div className="panel-content">
-        <div className="agents-status">
-          {agents.map(agent => (
-            <div key={agent.id} className={`agent-status ${agent.status}`}>
-              <span className="agent-icon">{getStatusIcon(agent.status)}</span>
-              <div className="agent-info">
-                <span className="agent-name">{agent.name}</span>
-                <span className="agent-type">{agent.type}</span>
-              </div>
-              <span className="agent-status-text">{agent.status}</span>
-            </div>
-          ))}
-        </div>
 
-        <div className="activity-log">
-          <div className="log-header">Recent Activity</div>
-          {activities.length === 0 ? (
-            <div className="no-activity">No recent agent activity</div>
-          ) : (
-            <div className="activity-list">
-              {activities.map((activity, index) => (
-                <div key={index} className="activity-item">
-                  <span className="activity-time">
-                    {new Date(activity.timestamp).toLocaleTimeString()}
-                  </span>
-                  <span className="activity-agent">{activity.agent}</span>
-                  <span className="activity-action">{activity.action}</span>
-                  <span className="activity-target">{activity.target}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+      {/* Activity Log */}
+      <div className="activity-log-section">
+        <ActivityLog activities={activities} />
       </div>
     </div>
   );

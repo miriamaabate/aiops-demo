@@ -1,8 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import ConfirmModal from './ConfirmModal';
 import './MetricsPanel.css';
 
 const MetricsPanel = ({ selectedNode, metrics, onExecuteAction }) => {
+  const [modalConfig, setModalConfig] = useState({
+    isOpen: false,
+    title: '',
+    message: '',
+    confirmText: '',
+    type: 'warning',
+    action: null
+  });
   if (!selectedNode) {
     return (
       <div className="panel metrics-panel">
@@ -28,9 +37,54 @@ const MetricsPanel = ({ selectedNode, metrics, onExecuteAction }) => {
   const status = getStatus();
 
   const handleAction = (action) => {
-    if (onExecuteAction) {
-      onExecuteAction(selectedNode.id, action, `Manual action from dashboard`);
+    let config = {};
+    
+    switch (action) {
+      case 'restart':
+        config = {
+          isOpen: true,
+          title: 'Restart Node',
+          message: `Are you sure you want to restart ${selectedNode.id}? This will cause a brief service interruption (approximately 10 seconds).`,
+          confirmText: 'Restart',
+          type: 'danger',
+          action: action
+        };
+        break;
+      case 'reroute':
+        config = {
+          isOpen: true,
+          title: 'Reroute Traffic',
+          message: `Reroute traffic away from ${selectedNode.id}? This will redirect network traffic through alternative paths.`,
+          confirmText: 'Reroute',
+          type: 'warning',
+          action: action
+        };
+        break;
+      case 'monitor':
+        config = {
+          isOpen: true,
+          title: 'Increase Monitoring',
+          message: `Increase monitoring frequency for ${selectedNode.id}? This will collect more detailed metrics.`,
+          confirmText: 'Monitor',
+          type: 'info',
+          action: action
+        };
+        break;
+      default:
+        return;
     }
+    
+    setModalConfig(config);
+  };
+
+  const handleConfirm = () => {
+    if (onExecuteAction && modalConfig.action) {
+      onExecuteAction(selectedNode.id, modalConfig.action, `Manual action from dashboard`);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setModalConfig({ ...modalConfig, isOpen: false });
   };
 
   return (
@@ -135,6 +189,16 @@ const MetricsPanel = ({ selectedNode, metrics, onExecuteAction }) => {
           </div>
         )}
       </div>
+      
+      <ConfirmModal
+        isOpen={modalConfig.isOpen}
+        onClose={handleCloseModal}
+        onConfirm={handleConfirm}
+        title={modalConfig.title}
+        message={modalConfig.message}
+        confirmText={modalConfig.confirmText}
+        type={modalConfig.type}
+      />
     </div>
   );
 };

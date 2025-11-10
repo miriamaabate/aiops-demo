@@ -83,10 +83,10 @@ class MetricCollector:
             if restart_data:
                 restarted_node_ids.add(restart_data.get("node_id"))
         
-        # Select nodes for faults: max 5% critical, max 5% warning
+        # Select nodes for faults: ~2 critical nodes, ~3 warning nodes
         total_nodes = len(self.nodes)
-        max_critical = max(1, int(total_nodes * 0.05))
-        max_warning = max(1, int(total_nodes * 0.05))
+        max_critical = 2  # Fixed at 2 critical nodes
+        max_warning = 3   # Fixed at 3 warning nodes
         
         # Exclude recently restarted nodes from fault injection
         eligible_node_ids = [n["id"] for n in self.nodes if n["id"] not in restarted_node_ids]
